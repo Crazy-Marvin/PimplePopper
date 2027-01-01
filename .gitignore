@@ -11,6 +11,7 @@ android/build/
 *.apk
 *.aab
 export_presets.cfg
+!/.github/android/export_presets.cfg
 data/
 
 # Mono-specific ignores
