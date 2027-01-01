@@ -1,39 +1,37 @@
 extends Node
-onready var _animation = $AnimationPlayer
-onready var _finish_popup = $finish_game_popup
 
-# shows what tools can be used with each body part.
-export(Dictionary) var tools_per_type:Dictionary
+onready var _animation: AnimationPlayer = $AnimationPlayer
+onready var _finish_popup: Control = $finish_game_popup
+onready var _ui: UI = $UI
+onready var _tools: Tools = $tools
+onready var _guide: Node2D = $gesture_hint
 
-export(bool) var hint_hided: bool = true
-export(ButtonGroup) var _buttons: ButtonGroup
-var _hints: Array
-
+# Tools of each type in the order in which they are needed.
+export(Dictionary) var tools_per_type: Dictionary
 
 # tracks the current gameplay time, while this scene is active it will count up until the levels finished
 # this is used for the Quick Popper and Slow Popper GPlay Achievements
 var game_time: float
 var is_game_running = true
 
+var _is_help_on: bool = false
+var _is_touching: bool = false
+# Tool needed by the target that was last touched with a wrong tool.
+var _requested_tool: String = ""
 
 
-# Called when the node enters the scene tree for the first time.
 func _ready():
-	var nodes = get_tree().get_nodes_in_group("bodypart")
-	for bp in nodes:
+	for bp in get_tree().get_nodes_in_group("bodypart"):
 		bp.connect("bodypart_cleaned", self, "_on_bodypart_cleaned")
 	_animation.play("fade_out")
-	_hints = get_tree().get_nodes_in_group("hint")
-	hide_hints(hint_hided)
-#	yield(get_tree(), "idle_frame")
-	_disable_buttons(true)
 	
-	for b in _buttons.get_buttons():
-		if b.get_parent()!=$UI/scroll/tools:
-			continue
-		b.visible = tools_per_type[Global.type].has(b.name)
+	_ui.setup(tools_per_type[Global.type], get_tree().get_nodes_in_group("protuberance"))
+	_set_help(false)
 	
-	#Yodo.load_interstitial_ads()
+	# No ads while playing. Have one ready for the end of the level instead.
+	Yodo.dismiss_banner_ad()
+	if not Global.player_data['is_ad_active']:
+		Yodo.load_interstitial_ads()
 
 
 func _physics_process(delta):
@@ -41,15 +39,76 @@ func _physics_process(delta):
 		game_time += delta
 
 
-func hide_hints(hided: bool) -> void:
-	for h in _hints:
-		h.visible = not hided
+# Returns the tool the player should use now, "" if everything is clean.
+func _get_next_tool() -> String:
+	if _requested_tool != "":
+		return _requested_tool
+	if _tools.active_tool != "" and not _tools.get_targets(_tools.active_tool).empty():
+		return _tools.active_tool
+	for t in tools_per_type[Global.type]:
+		if not _tools.get_targets(t).empty():
+			return t
+	return ""
+
+
+# Highlights the next tool. The hand only appears until a tool was used once,
+# or if the player asks for help.
+func _update_guide() -> void:
+	var next: String = _get_next_tool()
+	_ui.mark_tools(_tools.active_tool, next)
+	
+	if next == "" or _is_touching or not (_is_help_on or not Global.is_tool_learned(next)):
+		_guide.hide()
+	elif next != _tools.active_tool:
+		_guide.show_tap(_ui.get_tool_button(next))
+	else:
+		_guide.show_at(_tools.get_targets(next)[0].get_target_position(), Tools.is_swipe(next))
+
+
+func _set_help(on: bool) -> void:
+	_is_help_on = on
+	_ui.set_help_active(on)
+	for h in get_tree().get_nodes_in_group("hint"):
+		h.visible = on
+	_update_guide()
+
+
+func _on_tool_selected(tool_name: String, icon: Texture) -> void:
+	if _tools.get_targets(tool_name).empty():
+		_ui.wiggle(tool_name)
+	_requested_tool = ""
+	_tools.select(tool_name, icon)
+	_update_guide()
+
+
+func _on_wrong_tool(needed_tool: String) -> void:
+	_ui.wiggle(_tools.active_tool)
+	_requested_tool = needed_tool
+	_update_guide()
+
+
+func _on_step_finished(tool_name: String) -> void:
+	_requested_tool = ""
+	Global.learn_tool(tool_name)
+	_set_help(false)
+
+
+func _on_touch_changed(is_touching: bool) -> void:
+	_is_touching = is_touching
+	_update_guide()
+
+
+func _on_help_pressed() -> void:
+	_set_help(not _is_help_on)
+
 
 func _on_bodypart_cleaned() -> void:
 	is_game_running = false
+	_tools.stop()
+	_guide.hide()
 	
 	# sets the level as COMPLETED or is finished by the player!
-	Global.player_data['levels_completion'][Global.type][Global.bodypart] = true
+	Global.complete_level()
 	
 	# checks if all bodyparts in this type are completed
 	var is_all_completed = true
@@ -79,85 +138,42 @@ func _on_bodypart_cleaned() -> void:
 	
 	ManagerPlayGames.submit_score('CgkI5ILm9-4PEAIQCQ', 150)
 	
-	_finish_popup.start()
+	_finish_popup.start(not Global.get_next_level().empty())
 
 
-func _on_hand_pressed():
-	$tools.enable_hand()
-
-
-func _on_handkerchief_pressed():
-	$tools.enable_handkerchief()
-
-
-func _on_timeout() -> void:
-	_go_to_menu()
-
-
-func _on_vapor_pressed():
-	$tools.enable_vapor()
-
-
-func _on_comedone_extraction_tool_pressed():
-	$tools.enable_comedone_extraction_tool()
-
-
-func _on_needle_pressed():
-	$tools.enable_needle()
-
-
-func _on_anesthetic_pressed():
-	$tools.enable_anesthetic()
-
-
-func _on_suture_pressed():
-	$tools.enable_suture()
-
-
-func _on_cutter_pressed():
-	$tools.enable_cutter()
-
-
-func _disable_buttons(b: bool) -> void:
-	for bt in _buttons.get_buttons():
-		bt.disabled = b
-
-
-func _on_back_pressed():
-	_disable_buttons(true)
+func _on_exit_pressed() -> void:
+	_tools.stop()
 	_animation.play("fade_in")
 
 
 func _on_animation_finished(anim: String) -> void:
 	if anim == "fade_in":
-		_go_to_menu()
-	elif anim == "fade_out":
-		_disable_buttons(false)
+		_change_scene("res://menu/new_main_screen.tscn")
 
 
-func _go_to_menu() -> void:
-	var error: int = get_tree().change_scene("res://menu/new_main_screen.tscn")
+func _on_next_pressed() -> void:
+	var next: Array = Global.get_next_level()
+	Global.type = next[0]
+	Global.bodypart = next[1]
+	_leave_finished_level("res://game.tscn")
+
+
+func _on_again_pressed() -> void:
+	_leave_finished_level("res://game.tscn")
+
+
+func _on_menu_pressed() -> void:
+	_leave_finished_level("res://menu/new_main_screen.tscn")
+
+
+func _leave_finished_level(scene: String) -> void:
+	# Never wait for the ad: it may not be loaded, and then no signal arrives.
+	if not Global.player_data['is_ad_active']:
+		Yodo.show_interstitial_ad()
+	_change_scene(scene)
+
+
+func _change_scene(scene: String) -> void:
+	var error: int = get_tree().change_scene(scene)
 	if error != OK:
-		print_debug("Error loading main screen. Code: ", error)
-
-
-func _on_hint_pressed():
-	hint_hided = not hint_hided
-	hide_hints(hint_hided)
-
-
-func _on_anim_finished(finish_type):
-	if finish_type == _finish_popup.finish_type.WIN:
-		# Never wait for the ad: it may not be loaded, and then no signal arrives.
-		if not Global.player_data['is_ad_active']:
-			Yodo.show_interstitial_ad()
-		_go_to_menu()
-
-func _input(event):
-	if event is InputEventScreenTouch:
-		print ("_input game")
-
-func _on_scroll_gui_input(event):
-	if event is InputEventScreenTouch:
-		print ("_gui_event scroll...")
-	pass # Replace with function body.
+		print_debug("Error loading scene. Code: ", error)

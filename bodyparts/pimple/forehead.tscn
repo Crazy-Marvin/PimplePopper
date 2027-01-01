@@ -103,7 +103,6 @@ texture = ExtResource( 3 )
 centered = false
 
 [node name="pimple_1" parent="." instance=ExtResource( 2 )]
-max_pressure = 100.0
 normal_frames = 3
 
 [node name="AnimatedSprite" parent="pimple_1" index="0"]
@@ -118,7 +117,6 @@ shape = SubResource( 2 )
 radius = 9.854
 
 [node name="pimple_2" parent="." instance=ExtResource( 2 )]
-max_pressure = 100.0
 normal_frames = 3
 
 [node name="AnimatedSprite" parent="pimple_2" index="0"]
@@ -133,7 +131,6 @@ shape = SubResource( 4 )
 radius = 9.854
 
 [node name="pimple_3" parent="." instance=ExtResource( 2 )]
-max_pressure = 100.0
 normal_frames = 3
 
 [node name="AnimatedSprite" parent="pimple_3" index="0"]
@@ -148,7 +145,6 @@ shape = SubResource( 6 )
 radius = 9.854
 
 [node name="pimple_4" parent="." instance=ExtResource( 2 )]
-max_pressure = 100.0
 normal_frames = 3
 
 [node name="AnimatedSprite" parent="pimple_4" index="0"]
@@ -163,7 +159,6 @@ shape = SubResource( 8 )
 radius = 9.049
 
 [node name="pimple_5" parent="." instance=ExtResource( 2 )]
-max_pressure = 100.0
 normal_frames = 3
 
 [node name="AnimatedSprite" parent="pimple_5" index="0"]
@@ -178,7 +173,6 @@ shape = SubResource( 10 )
 radius = 9.049
 
 [node name="pimple_6" parent="." instance=ExtResource( 2 )]
-max_pressure = 100.0
 normal_frames = 3
 
 [node name="AnimatedSprite" parent="pimple_6" index="0"]

@@ -4,10 +4,11 @@ extends Button
 signal clicked
 
 var level_type: String = ''
+var completed: bool = false
 
 
 func _ready():
-	text = tr(text)
+	$check.visible = completed
 
 
 func _on_LevelButton_pressed():

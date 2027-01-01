@@ -1,44 +1,15 @@
-extends Node2D
-class_name Cyst
-
-signal protuberance_cleaned
-
-enum State {
-	NORMAL,
-	EMPTY,
-	CLEAN
-}
+class_name Cyst extends Protuberance
 
 onready var _sprites: AnimatedSprite = get_parent().get_node("sprites")
-onready var _cirecle_hint = $circle_hint
 
-export(int, 20, 100) var amount: int = 30
 
-var _initial_amount: int
-var _fs: int
+func _init():
+	_steps = ["needle", "handkerchief"]
 
-var _state = State.NORMAL
 
-func _ready():
-	_cirecle_hint.set_color(_cirecle_hint.white)
-	_initial_amount = amount
-	_fs = _sprites.frames.get_frame_count("default")
-
-# Returns true if the cyst is empty, false otherwise
-func extract() -> int:
-	if _state == State.NORMAL:
-		amount -= 1
-		var value: float = (1.0 - (float(amount) / float(_initial_amount))) * float(_fs)
-		print (value)
-		_sprites.frame = int(clamp(value, 1, _fs - 2))
-		if amount <= 0:
-			_state = State.EMPTY
-			_cirecle_hint.set_color(_cirecle_hint.red)
-	return _sprites.frame
-
-func clean() -> void:
-	if _state == State.EMPTY:
-		_cirecle_hint.set_color(_cirecle_hint.green)
-		_sprites.frame = _fs - 1
-		emit_signal("protuberance_cleaned")
-		_state = State.CLEAN
+func _show_progress(tool_name: String, amount: float) -> void:
+	var last: int = _sprites.frames.get_frame_count("default") - 1
+	if tool_name == "needle":
+		_sprites.frame = int(clamp(amount * last, 1, last - 1))
+	elif amount >= 1.0:
+		_sprites.frame = last
