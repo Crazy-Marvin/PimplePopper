@@ -22,6 +22,15 @@ These steps should work on Linux, Windows and macOS.
 ![exports](https://user-images.githubusercontent.com/15004217/149666307-6f085e98-0372-4c94-84c0-d0473fcd63ed.jpg)
 - In Version → Code you must increase the value by one each time you successfully upload a new version of the game
 
+## Automatic Android builds
+
+Every pull request is built by [ci.yml](workflows/ci.yml). Open the run under Actions and download the files under Artifacts:
+
+- `PimplePopper-debug-apk`: for testing on a device. It installs next to the store version as "Pimple Popper Debug". Every run uses a new key, so uninstall the previous debug build first. Play Games and purchases do not work in it.
+- `PimplePopper-release-unsigned-aab`: has to be signed before it can be uploaded to Google Play.
+
+The export settings for these builds, including version code and name, are in [android/export_presets.cfg](android/export_presets.cfg).
+
 ## Translations
 
 Translations are stored in ```assets/i18n```. Users can contribute them on Crowdin.  
