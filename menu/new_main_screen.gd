@@ -310,7 +310,8 @@ func _on_AboutBack_pressed():
 
 
 func _on_PlayGamesSignin_pressed():
-	ManagerPlayGames.playgames.signInShowPopup()
+	if ManagerPlayGames.playgames:
+		ManagerPlayGames.playgames.signInShowPopup()
 
 
 func _on_Leaderboards_pressed():
