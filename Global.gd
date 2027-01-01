@@ -129,7 +129,7 @@ var player_data: Dictionary = {
 		'pimple':{
 			'cheek': false,
 			'back': false,
-			'butt': false,
+			'buttocks': false,
 			'chest': false,
 			'forehead': false,
 			'nose': false,
@@ -153,6 +153,8 @@ var player_data: Dictionary = {
 			'shoulder': false,
 		}
 	},
+	# Tools the player has used successfully, they need no animated hand anymore.
+	'learned_tools': [],
 	'day': 0,
 	'month': 0,
 	'day_streak':0,
@@ -222,6 +224,42 @@ func load_game():
 	player_data = parse_json(f.get_as_text())
 	player_data.merge(player_data_orig)
 	f.close()
+	
+	# Older versions looked up "butt", but saved the finished level as "buttocks".
+	var pimples: Dictionary = player_data['levels_completion']['pimple']
+	if not pimples.has('buttocks'):
+		pimples['buttocks'] = false
+	pimples.erase('butt')
+
+
+func is_level_completed(level_type: String, body_part: String) -> bool:
+	return player_data['levels_completion'][level_type].get(body_part, false)
+
+
+func complete_level() -> void:
+	player_data['levels_completion'][type][bodypart] = true
+	save_game()
+
+
+# Returns [type, bodypart] of the level after the current one, empty after the last.
+func get_next_level() -> Array:
+	var found: bool = false
+	for t in _levels:
+		for l in _levels[t]:
+			if found:
+				return [t, l["code"]]
+			found = t == type and l["code"] == bodypart
+	return []
+
+
+func is_tool_learned(tool_name: String) -> bool:
+	return player_data['learned_tools'].has(tool_name)
+
+
+func learn_tool(tool_name: String) -> void:
+	if not is_tool_learned(tool_name):
+		player_data['learned_tools'].append(tool_name)
+		save_game()
 
 
 func save_game():

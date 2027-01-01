@@ -2,66 +2,54 @@
 
 [ext_resource path="res://menu/FinishGamePopup.gd" type="Script" id=1]
 [ext_resource path="res://assets/win_title/win_en.png" type="Texture" id=2]
-
-[sub_resource type="Animation" id=1]
-resource_name = "win_show_up"
-length = 2.0
-tracks/0/type = "value"
-tracks/0/path = NodePath("CenterContainer/TextureRect:self_modulate")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/keys = {
-"times": PoolRealArray( 0, 1, 2 ),
-"transitions": PoolRealArray( 1, 1, 1 ),
-"update": 0,
-"values": [ Color( 1, 1, 1, 0 ), Color( 1, 1, 1, 1 ), Color( 1, 1, 1, 1 ) ]
-}
-tracks/1/type = "value"
-tracks/1/path = NodePath(".:rect_position")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/keys = {
-"times": PoolRealArray( 0 ),
-"transitions": PoolRealArray( 1 ),
-"update": 0,
-"values": [ Vector2( 0, 0 ) ]
-}
+[ext_resource path="res://assets/themes/menu.tres" type="Theme" id=3]
 
 [node name="finish_game_popup" type="Control"]
+visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
-mouse_filter = 2
+theme = ExtResource( 3 )
 script = ExtResource( 1 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-initial_position = Vector2( 512, 300 )
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-anims/win_show_up = SubResource( 1 )
-
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="shade" type="ColorRect" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
-rect_min_size = Vector2( 1024, 600 )
 mouse_filter = 2
-__meta__ = {
-"_edit_use_anchors_": false
-}
+color = Color( 0.19, 0.12, 0.14, 0.6 )
 
-[node name="TextureRect" type="TextureRect" parent="CenterContainer"]
-self_modulate = Color( 1, 1, 1, 0 )
-margin_left = 354.0
-margin_top = 119.0
-margin_right = 866.0
-margin_bottom = 480.0
+[node name="center" type="CenterContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="box" type="VBoxContainer" parent="center"]
+mouse_filter = 2
+custom_constants/separation = 30
+
+[node name="title" type="TextureRect" parent="center/box"]
+mouse_filter = 2
+size_flags_horizontal = 4
 texture = ExtResource( 2 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
 
-[connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_finished"]
+[node name="buttons" type="HBoxContainer" parent="center/box"]
+mouse_filter = 2
+custom_constants/separation = 20
+alignment = 1
+
+[node name="next" type="Button" parent="center/box/buttons"]
+rect_min_size = Vector2( 290, 70 )
+focus_mode = 0
+enabled_focus_mode = 0
+text = "K_NEXT_LEVEL"
+
+[node name="again" type="Button" parent="center/box/buttons"]
+rect_min_size = Vector2( 260, 70 )
+focus_mode = 0
+enabled_focus_mode = 0
+text = "K_PLAY_AGAIN"
+
+[node name="menu" type="Button" parent="center/box/buttons"]
+rect_min_size = Vector2( 260, 70 )
+focus_mode = 0
+enabled_focus_mode = 0
+text = "K_MENU"

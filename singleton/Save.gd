@@ -32,4 +32,7 @@ func get_language() -> String:
 		f.close()
 		return t
 	
-	return "de"
+	# First start: use the language of the device, Godot falls back to English.
+	# The fonts have no Chinese characters, all texts would be invisible.
+	var locale: String = OS.get_locale()
+	return "en" if locale.begins_with("zh") else locale

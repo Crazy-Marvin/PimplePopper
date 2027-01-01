@@ -55,7 +55,6 @@ centered = false
 
 [node name="pimple_new" parent="." instance=ExtResource( 18 )]
 position = Vector2( -353.628, 206.373 )
-max_pressure = 100.0
 normal_frames = 3
 
 [node name="AnimatedSprite" parent="pimple_new" index="0"]
@@ -70,7 +69,6 @@ radius = 20.397
 
 [node name="pimple_new2" parent="." instance=ExtResource( 18 )]
 position = Vector2( 505.361, 523.482 )
-max_pressure = 100.0
 normal_frames = 3
 
 [node name="AnimatedSprite" parent="pimple_new2" index="0"]
@@ -85,7 +83,6 @@ radius = 25.951
 
 [node name="pimple_new4" parent="." instance=ExtResource( 18 )]
 position = Vector2( 12.54, 488.248 )
-max_pressure = 100.0
 normal_frames = 3
 
 [node name="AnimatedSprite" parent="pimple_new4" index="0"]

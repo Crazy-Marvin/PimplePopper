@@ -9,7 +9,7 @@
 config_version=4
 
 _global_script_classes=[ {
-"base": "Area2D",
+"base": "Protuberance",
 "class": "Blackhead",
 "language": "GDScript",
 "path": "res://protuberances/Blackhead.gd"
@@ -19,60 +19,40 @@ _global_script_classes=[ {
 "language": "GDScript",
 "path": "res://bodyparts/BodyPart.gd"
 }, {
-"base": "Area2D",
-"class": "Clamp",
-"language": "GDScript",
-"path": "res://tools/Clamp.gd"
-}, {
-"base": "Node2D",
-"class": "Cutter",
-"language": "GDScript",
-"path": "res://tools/Cutter.gd"
-}, {
-"base": "Node2D",
+"base": "Protuberance",
 "class": "Cyst",
 "language": "GDScript",
 "path": "res://protuberances/Cyst.gd"
 }, {
-"base": "Node2D",
-"class": "FingerPointer",
-"language": "GDScript",
-"path": "res://tools/FingerPointer.gd"
-}, {
-"base": "Control",
-"class": "HScroll",
-"language": "GDScript",
-"path": "res://menu/HScroll.gd"
-}, {
-"base": "CenterContainer",
-"class": "Level",
-"language": "GDScript",
-"path": "res://menu/Level.gd"
-}, {
-"base": "Area2D",
+"base": "Protuberance",
 "class": "Lipoma",
 "language": "GDScript",
 "path": "res://protuberances/Lipoma.gd"
 }, {
-"base": "Node2D",
-"class": "Neddle",
-"language": "GDScript",
-"path": "res://tools/Needle.gd"
-}, {
-"base": "Node2D",
-"class": "NeedleSuture",
-"language": "GDScript",
-"path": "res://tools/NeedleSuture.gd"
-}, {
-"base": "Area2D",
+"base": "Protuberance",
 "class": "Pimple",
 "language": "GDScript",
 "path": "res://protuberances/Pimple.gd"
 }, {
-"base": "Area2D",
+"base": "Protuberance",
 "class": "PimpleNew",
 "language": "GDScript",
 "path": "res://protuberances/PimpleNew.gd"
+}, {
+"base": "Area2D",
+"class": "Protuberance",
+"language": "GDScript",
+"path": "res://protuberances/Protuberance.gd"
+}, {
+"base": "Button",
+"class": "ToolSlot",
+"language": "GDScript",
+"path": "res://menu/ToolSlot.gd"
+}, {
+"base": "Node2D",
+"class": "Tools",
+"language": "GDScript",
+"path": "res://tools/Tools.gd"
 }, {
 "base": "Control",
 "class": "UI",
@@ -87,17 +67,13 @@ _global_script_classes=[ {
 _global_script_class_icons={
 "Blackhead": "",
 "BodyPart": "",
-"Clamp": "",
-"Cutter": "",
 "Cyst": "",
-"FingerPointer": "",
-"HScroll": "",
-"Level": "",
 "Lipoma": "",
-"Neddle": "",
-"NeedleSuture": "",
 "Pimple": "",
 "PimpleNew": "",
+"Protuberance": "",
+"ToolSlot": "",
+"Tools": "",
 "UI": "",
 "Yodo1Mas": ""
 }
@@ -131,7 +107,7 @@ pointing/emulate_touch_from_mouse=true
 [locale]
 
 test="es"
-translations=PoolStringArray( "res://assets/i18n/translation.de.translation", "res://assets/i18n/translation.en.translation", "res://assets/i18n/translation.es.translation", "res://assets/i18n/translation.fr.translation", "res://assets/i18n/translation.ru.translation", "res://assets/i18n/translation.zh_CN.translation", "res://assets/i18n/translation.zh_TW.translation", "res://assets/i18n/translation.sr.translation", "res://assets/i18n/translation.it.translation", "res://assets/i18n/translation.pt.translation", "res://assets/i18n/translation.pt_BR.translation" )
+translations=PoolStringArray( "res://assets/i18n/translation.de.translation", "res://assets/i18n/translation.en.translation", "res://assets/i18n/translation.es.translation", "res://assets/i18n/translation.fr.translation", "res://assets/i18n/translation.ru.translation", "res://assets/i18n/translation.zh_Hans_CN.translation", "res://assets/i18n/translation.zh_Hant_TW.translation", "res://assets/i18n/translation.sr_Cyrl.translation", "res://assets/i18n/translation.it.translation", "res://assets/i18n/translation.pt.translation", "res://assets/i18n/translation.pt_BR.translation" )
 translation_remaps={
 "res://assets/win_title/win_en.png": PoolStringArray( "res://assets/win_title/win_de.png:de", "res://assets/win_title/won_es.png:es" )
 }
