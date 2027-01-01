@@ -1,9 +1,7 @@
 extends Node
-onready var yodo1mas = $Yodo1Mas
 onready var _animation = $AnimationPlayer
 onready var _finish_popup = $finish_game_popup
 
-onready var debug_out = $CanvasLayer/Orange/DebugOut
 # shows what tools can be used with each body part.
 export(Dictionary) var tools_per_type:Dictionary
 
@@ -69,17 +67,17 @@ func _on_bodypart_cleaned() -> void:
 			break
 	
 	if is_all_completed:
-		ManagerPlayGames.playgames.achievementsUnlock('%s' % names[Global.type], true)
+		ManagerPlayGames.unlock_achievement(names[Global.type])
 	
 	# checks for the time achievements -- !!
 	if game_time < 30.0:
-		ManagerPlayGames.playgames.achievementsUnlock('CgkI5ILm9-4PEAIQBA', true)
+		ManagerPlayGames.unlock_achievement('CgkI5ILm9-4PEAIQBA')
 	if game_time > 180.0:
-		ManagerPlayGames.playgames.achievementsUnlock('CgkI5ILm9-4PEAIQBQ', true)
+		ManagerPlayGames.unlock_achievement('CgkI5ILm9-4PEAIQBQ')
 	
 	#####################################################
 	
-	ManagerPlayGames.playgames.leaderboardsSubmitScore('CgkI5ILm9-4PEAIQCQ', 150)
+	ManagerPlayGames.submit_score('CgkI5ILm9-4PEAIQCQ', 150)
 	
 	_finish_popup.start()
 
@@ -93,7 +91,7 @@ func _on_handkerchief_pressed():
 
 
 func _on_timeout() -> void:
-	get_tree().change_scene("res://menu/main_screen.tscn")
+	_go_to_menu()
 
 
 func _on_vapor_pressed():
@@ -132,24 +130,28 @@ func _on_back_pressed():
 
 func _on_animation_finished(anim: String) -> void:
 	if anim == "fade_in":
-		var error: int = get_tree().change_scene("res://menu/new_main_screen.tscn")
-		if error != OK:
-			print_debug("Error loading main screen. Code: ", error)
+		_go_to_menu()
 	elif anim == "fade_out":
 		_disable_buttons(false)
 
 
+func _go_to_menu() -> void:
+	var error: int = get_tree().change_scene("res://menu/new_main_screen.tscn")
+	if error != OK:
+		print_debug("Error loading main screen. Code: ", error)
+
+
 func _on_hint_pressed():
 	hint_hided = not hint_hided
-	yodo1mas.show_interstitial_ad()
 	hide_hints(hint_hided)
 
 
 func _on_anim_finished(finish_type):
 	if finish_type == _finish_popup.finish_type.WIN:
-		yodo1mas.show_interstitial_ad()
-		yield(yodo1mas, "interstitial_ad_closed")
-		get_tree().change_scene("res://menu/main_screen.tscn")
+		# Never wait for the ad: it may not be loaded, and then no signal arrives.
+		if not Global.player_data['is_ad_active']:
+			Yodo.show_interstitial_ad()
+		_go_to_menu()
 
 func _input(event):
 	if event is InputEventScreenTouch:
@@ -159,65 +161,3 @@ func _on_scroll_gui_input(event):
 	if event is InputEventScreenTouch:
 		print ("_gui_event scroll...")
 	pass # Replace with function body.
-# callbacks	from signals
-
-func _on_Yodo1Mas_banner_ad_loaded():
-	debug_out.text = debug_out.text + "Banner loaded\n"
-	
-func _on_Yodo1Mas_banner_failed_ad_loaded():
-	debug_out.text = debug_out.text + "Banner not loaded\n"
-func _on_Yodo1Mas_banner_ad_opened():
-	#add_coins(5)
-	debug_out.text = debug_out.text + "Banner opened\n"
-
-func _on_Yodo1Mas_banner_ad_failed_opened():
-	#add_coins(5)
-	debug_out.text = debug_out.text + "Banner not opened\n"
-
-func _on_Yodo1Mas_banner_ad_closed():
-	debug_out.text = debug_out.text + "Banner closed\n"
-
-
-
-
-func _on_Yodo1Mas_interstitial_ad_loaded():
-	debug_out.text = debug_out.text + "Interstitial  loaded\n"
-	
-func _on_Yodo1Mas_interstitial_ad_not_loaded():
-	yodo1mas.load_interstitial_ads()
-	debug_out.text = debug_out.text + "Interstitial not loaded\n"
-
-func _on_Yodo1Mas_interstitial_ad_opened():
-	debug_out.text = debug_out.text + "Interstitial opened\n"
-	
-func _on_Yodo1Mas_interstitial_ad_failed_to_opened():
-	yodo1mas.load_interstitial_ads()
-	debug_out.text = debug_out.text + "Interstitial not opened\n"
-
-func _on_Yodo1Mas_interstitial_ad_closed():
-	yodo1mas.load_interstitial_ads()
-	#add_coins(10)
-	debug_out.text = debug_out.text + "Interstitial closed\n"
-
-
-
-func _on_Yodo1Mas_rewarded_ad_loaded():
-	debug_out.text = debug_out.text + "Rewarded video  loaded\n"
-	
-func _on_Yodo1Mas_rewarded_ad_not_loaded():
-	yodo1mas.load_rewarded_ad()
-	debug_out.text = debug_out.text + "Rewarded video not loaded\n"
-	
-func _on_Yodo1Mas_rewarded_ad_opened():
-	debug_out.text = debug_out.text + "Rewarded video opened\n"
-	
-func _on_Yodo1Mas_rewarded_ad_failed_opened():
-	yodo1mas.load_rewarded_ad()
-	debug_out.text = debug_out.text + "Rewarded video not opened\n"
-func _on_Yodo1Mas_rewarded_ad_closed():
-	yodo1mas.load_rewarded_ad()
-	debug_out.text = debug_out.text + "Rewarded video closed\n"
-
-func _on_Yodo1Mas_rewarded_ad_earned():
-	#add_coins(15)
-	debug_out.text = debug_out.text + "Rewarded video earned\n"

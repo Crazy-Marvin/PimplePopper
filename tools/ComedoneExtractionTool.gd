@@ -27,7 +27,7 @@ var _ui: UI
 
 func _ready():
 	set_process(false)
-	_tool_initial_position = Vector2(OS.window_size.x + 500, OS.window_size.y * 0.5)
+	_tool_initial_position = Vector2(get_viewport_rect().size.x + 500, get_viewport_rect().size.y * 0.5)
 	_sprite.position = _tool_initial_position
 	_space = get_world_2d().direct_space_state
 	_ui = get_tree().get_nodes_in_group("ui")[0]

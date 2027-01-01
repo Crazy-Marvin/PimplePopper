@@ -31,7 +31,7 @@ var _scenes = {
 	},
 	"lipoma": {
 		"back": "res://bodyparts/lipoma/back.tscn",
-		"nose": "res://bodyparts/lipoma/nose.tscn"
+		"arm": "res://bodyparts/lipoma/arm.tscn"
 	}
 }
 
@@ -250,9 +250,9 @@ func check_time_achievements():
 		player_data['day_streak'] += 1
 		
 		if player_data['day_streak'] == 14:
-			ManagerPlayGames.playgames.achievementsUnlock('CgkI5ILm9-4PEAIQBg', true)
+			ManagerPlayGames.unlock_achievement('CgkI5ILm9-4PEAIQBg')
 		if player_data['day_streak'] == 30:
-			ManagerPlayGames.playgames.achievementsUnlock('CgkI5ILm9-4PEAIQBw', true)
+			ManagerPlayGames.unlock_achievement('CgkI5ILm9-4PEAIQBw')
 	else:
 		player_data['day_streak'] = 0
 	
