@@ -1,6 +1,9 @@
 extends Node
 
 
+# https://developer.android.com/reference/com/android/billingclient/api/BillingClient.ConnectionState
+const DISCONNECTED: int = 0
+
 var payment
 
 func _ready():
@@ -8,6 +11,7 @@ func _ready():
 		payment = Engine.get_singleton("GodotGooglePlayBilling")
 		
 		payment.connect("connected", self, "_on_connected") # No params
+		payment.connect("billing_resume", self, "_on_billing_resume") # No params
 		payment.connect("connect_error", self, "_on_error") # Response ID (int), Debug message (string)
 		payment.connect("purchases_updated", self, "_on_purchases_updated") # Purchases (Dictionary[])
 		payment.connect("purchase_error", self, "_on_error") # Response ID (int), Debug message (string)
@@ -22,6 +26,15 @@ func _ready():
 func _on_connected():
 	payment.querySkuDetails(["remove_ads"], "inapp") # "subs" for subscriptions
 	payment.queryPurchases("inapp")
+
+
+# Finds purchases that were completed while the game was in the background, e.g.
+# with a delayed payment method, and connects again if the connection was lost.
+func _on_billing_resume():
+	if payment.isReady():
+		_on_connected()
+	elif payment.getConnectionState() == DISCONNECTED:
+		payment.startConnection()
 
 
 func _on_error(response_code: int, debug_message: String):
