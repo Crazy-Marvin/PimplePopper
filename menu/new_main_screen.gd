@@ -37,6 +37,9 @@ func _ready():
 		Yodo.load_banner_ad("Banner","RIGHT","TOP")
 		Yodo.load_interstitial_ads()
 	
+	ManagerPlayGames.connect('signed_in_changed', self, '_on_signed_in_changed')
+	_on_signed_in_changed(ManagerPlayGames.is_signed_in)
+	
 	orig_main_panel_pos = $Panel.rect_global_position
 	
 	$LevelSelectionPanel.rect_pivot_offset = $LevelSelectionPanel.rect_size / 2
@@ -46,9 +49,8 @@ func _ready():
 	load_languages()
 
 
-func _physics_process(delta):
-	if ManagerPlayGames.playgames:
-		$PlayGamesSignin.visible = !ManagerPlayGames.playgames.signInIsAuthenticated()
+func _on_signed_in_changed(is_signed_in: bool) -> void:
+	$PlayGamesSignin.visible = not is_signed_in
 
 
 func _on_Play_pressed():
