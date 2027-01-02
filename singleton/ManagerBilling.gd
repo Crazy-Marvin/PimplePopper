@@ -7,20 +7,12 @@ func _ready():
 	if Engine.has_singleton("GodotGooglePlayBilling"):
 		payment = Engine.get_singleton("GodotGooglePlayBilling")
 		
-		# These are all signals supported by the API
-		# You can drop some of these based on your needs
 		payment.connect("connected", self, "_on_connected") # No params
-		payment.connect("disconnected", self, "_on_disconnected") # No params
-		payment.connect("connect_error", self, "_on_connect_error") # Response ID (int), Debug message (string)
+		payment.connect("connect_error", self, "_on_error") # Response ID (int), Debug message (string)
 		payment.connect("purchases_updated", self, "_on_purchases_updated") # Purchases (Dictionary[])
-		payment.connect("purchase_error", self, "_on_purchase_error") # Response ID (int), Debug message (string)
+		payment.connect("purchase_error", self, "_on_error") # Response ID (int), Debug message (string)
 		payment.connect("sku_details_query_completed", self, "_on_sku_details_query_completed") # SKUs (Dictionary[])
-		payment.connect("sku_details_query_error", self, "_on_sku_details_query_error") # Response ID (int), Debug message (string), Queried SKUs (string[])
-		payment.connect("purchase_acknowledged", self, "_on_purchase_acknowledged") # Purchase token (string)
-		payment.connect("purchase_acknowledgement_error", self, "_on_purchase_acknowledgement_error") # Response ID (int), Debug message (string), Purchase token (string)
-		payment.connect("purchase_consumed", self, "_on_purchase_consumed") # Purchase token (string)
-		payment.connect("purchase_consumption_error", self, "_on_purchase_consumption_error") # Response ID (int), Debug message (string), Purchase token (string)
-		payment.connect('query_purchases_response', self, '_on_query_purchases_response')
+		payment.connect("query_purchases_response", self, "_on_query_purchases_response") # Result (Dictionary)
 		
 		payment.startConnection()
 	else:
@@ -29,23 +21,19 @@ func _ready():
 
 func _on_connected():
 	payment.querySkuDetails(["remove_ads"], "inapp") # "subs" for subscriptions
-	payment.queryPurchases()
+	payment.queryPurchases("inapp")
 
 
+func _on_error(response_code: int, debug_message: String):
+	print("Billing error %s: %s" % [response_code, debug_message])
+
+
+# Restores purchases, e.g. after the game was reinstalled.
 func _on_query_purchases_response(query_result: Dictionary):
 	if query_result.status == OK:
-		for purchase in query_result.purchases:
-			# We must acknowledge all puchases.
-			# See https://developer.android.com/google/play/billing/integrate#process for more information
-			if purchase.sku == "remove_ads" and purchase.purchase_state == 1:
-				Global.player_data['is_ad_active'] = true
-				
-				print("Purchase " + str(purchase.sku) + " has not been acknowledged. Acknowledging...")
-				payment.acknowledgePurchase(purchase.purchase_token)
+		_on_purchases_updated(query_result.purchases)
 	else:
-		print("queryPurchases failed, response code: ",
-				query_result.response_code,
-				" debug message: ", query_result.debug_message)
+		_on_error(query_result.response_code, query_result.debug_message)
 
 
 func _on_sku_details_query_completed(sku_details):
@@ -55,23 +43,15 @@ func _on_sku_details_query_completed(sku_details):
 
 func _on_purchases_updated(purchases):
 	for purchase in purchases:
-		if purchase.purchase_state == 1: 
+		if purchase.sku == "remove_ads" and purchase.purchase_state == 1:
+			_remove_ads()
+			# Google refunds purchases that are not acknowledged, see
+			# https://developer.android.com/google/play/billing/integrate#process
 			if not purchase.is_acknowledged:
 				payment.acknowledgePurchase(purchase.purchase_token)
-				# you need to setup your game's in-app-items
-				# and put them in this array
-				if purchase.sku == "remove_ads":
-					Global.player_data['is_ad_active'] = true
-				
-				if purchase.sku in []:
-					payment.consumePurchase(purchase.purchase_token)
 
 
-
-
-
-
-
-
-
-
+func _remove_ads():
+	Global.player_data['is_ad_active'] = true
+	Global.save_game()
+	Yodo.dismiss_banner_ad()

@@ -12,6 +12,9 @@ set -euo pipefail
 
 : "${GODOT:?}" "${GODOT_ANDROID_SOURCE:?}" "${JAVA_HOME:?}" "${ANDROID_HOME:?}"
 
+# Some ad SDKs contain class names that Java can only unpack with a UTF-8 locale.
+export LC_ALL=C.UTF-8
+
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$here/../.."
 

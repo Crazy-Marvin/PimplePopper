@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  GODOT_VERSION: 3.6-stable
+  GODOT_VERSION: 3.6.3-stable
 
 jobs:
   build:
@@ -59,7 +59,7 @@ jobs:
       run: |
         sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
         (yes || true) | "$sdkmanager" --licenses > /dev/null
-        "$sdkmanager" "platform-tools" "build-tools;34.0.0" "platforms;android-34" > /dev/null
+        "$sdkmanager" "platform-tools" "build-tools;36.1.0" "platforms;android-36" > /dev/null
 
     - name: Build APK and AAB
       run: |
@@ -68,7 +68,7 @@ jobs:
 
     - name: Check APK
       run: |
-        tools="$ANDROID_HOME/build-tools/34.0.0"
+        tools="$ANDROID_HOME/build-tools/36.1.0"
         "$tools/apksigner" verify build/PimplePopper-debug.apk
         "$tools/aapt2" dump badging build/PimplePopper-debug.apk | grep -E "^(package|sdkVersion|targetSdkVersion|uses-permission|native-code)"
         # Play Games crashes the app on start when its ID is missing.
@@ -76,6 +76,7 @@ jobs:
         for entry in \
           com.google.android.gms.games.APP_ID \
           com.google.android.gms.ads.APPLICATION_ID \
+          org.godotengine.plugin.v1.Godot.Yodo1Mas \
           org.godotengine.plugin.v1.GodotGooglePlayBilling \
           org.godotengine.plugin.v1.GodotGooglePlayGameServices
         do

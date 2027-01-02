@@ -13,7 +13,7 @@ enum BannerAlign {
 
 # signals
 signal banner_ad_loaded()
-signal banner_ad_failed_to_loaded()
+signal banner_ad_failed_to_load()
 signal banner_ad_opened()
 signal banner_ad_failed_to_open()
 signal banner_ad_closed()
@@ -39,6 +39,8 @@ export var IsAppOpenAdsRequired: bool
 
 # "private" properties
 var _yodo1mas_singleton = null
+var _is_initialized: bool = false
+var _has_banner: bool = false
 
 # initialization
 
@@ -70,14 +72,15 @@ func _ready():
 
 func init() -> bool:
 	print("Initialize yodo sdk")
+	if _is_initialized:
+		return true
 	if(Engine.has_singleton("GodotYodo1Mas")):
+		_is_initialized = true
 
 		# check if one signal is already connected
 		if not _yodo1mas_singleton.is_connected("on_interstitial_ad_loaded", self, "_on_interstitial_ad_loaded"):
 			connect_signals()
 		
-		print("OS.get_name()")
-
 		if OS.get_name() == "iOS":
 			_yodo1mas_singleton.init(app_id_ios,IsPrivacyEnabled,IsAppOpenAdsRequired)
 		elif OS.get_name() == "Android":
@@ -119,22 +122,29 @@ func connect_signals() -> void:
 # show / hide
 
 func load_banner_ad(size: String,horizontal_alignment: String,vertical_alignment: String) -> void:
-	if(_yodo1mas_singleton != null):
-		_yodo1mas_singleton.loadBannerAds(size,horizontal_alignment,vertical_alignment)
+	if(_yodo1mas_singleton == null):
+		return
+	# The plugin adds another banner on top with every call.
+	if _has_banner:
+		show_banner_ad()
+		return
+	_has_banner = true
+	_yodo1mas_singleton.loadBannerAds(size,horizontal_alignment,vertical_alignment)
 		
 
 func load_appopen_ad() -> void:
 	if(_yodo1mas_singleton != null):
 		_yodo1mas_singleton.LoadAppOpenAds()
 
+# The plugin crashes the app if a banner is shown or dismissed before one was loaded.
 func show_banner_ad() -> void:
-	if(_yodo1mas_singleton != null):
+	if(_has_banner):
 		_yodo1mas_singleton.showBannerAd()
 		
 		
 		
 func dismiss_banner_ad() -> void:
-	if(_yodo1mas_singleton != null):
+	if(_has_banner):
 		_yodo1mas_singleton.dismissBannerAd()
 
 func is_interstitial_ad_loaded() -> bool:
@@ -202,7 +212,7 @@ func _on_banner_ad_failed_to_load() -> void:
 func _on_banner_ad_opened() -> void:
 	emit_signal("banner_ad_opened")
 
-func _on_banner_ad_failed_to_opened() -> void:
+func _on_banner_ad_failed_to_open() -> void:
 	emit_signal("banner_ad_failed_to_open")
 	
 func _on_banner_ad_closed() -> void:
@@ -213,7 +223,7 @@ func _on_banner_ad_closed() -> void:
 func _on_interstitial_ad_loaded() -> void:
 	emit_signal("interstitial_ad_loaded")
 
-func _on_interstitial_ad_failed_to_loaded() -> void:
+func _on_interstitial_ad_failed_loaded() -> void:
 	emit_signal("interstitial_ad_failed_loaded")
 
 func _on_interstitial_ad_opened() -> void:
@@ -224,13 +234,16 @@ func _on_interstitial_ad_failed_to_opened() -> void:
 	
 func _on_interstitial_ad_closed() -> void:
 	emit_signal("interstitial_ad_closed")
+	# A request made while the ad was still open may have been ignored.
+	if not Global.player_data['is_ad_active']:
+		load_interstitial_ads()
 	
 	
 
 func _on_rewarded_ad_loaded() -> void:
 	emit_signal("rewarded_ad_loaded")
 
-func _on_rewarded_ad_failed_to_load() -> void:
+func _on_rewarded_ad_failed_load() -> void:
 	emit_signal("rewarded_ad_failed_load")
 	
 func _on_rewarded_ad_opened() -> void:
