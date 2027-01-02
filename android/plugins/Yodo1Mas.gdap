@@ -1,7 +1,7 @@
 [config]
 name="GodotYodo1Mas"
 binary_type="local"
-binary="GodotYodo1Mas.2.0.0.aar"
+binary="GodotYodo1Mas.2.0.0-patched.aar"
 
 [dependencies]
 remote=["com.yodo1.mas:full:4.18.2"]
