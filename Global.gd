@@ -272,26 +272,24 @@ func save_game():
 func _notification(what):
 	if what == NOTIFICATION_WM_FOCUS_OUT or what == NOTIFICATION_APP_PAUSED:
 		save_game()
+	elif what == MainLoop.NOTIFICATION_APP_RESUMED:
+		check_time_achievements()
 
 
+# Counts the days in a row on which the game was played.
 func check_time_achievements():
-	var time = Time.get_datetime_dict_from_system()
+	# Midnight of the local date, so that the day changes at midnight for the player.
+	var date: Dictionary = Time.get_date_dict_from_system()
+	var today: int = int(Time.get_unix_time_from_datetime_dict(date) / 86400)
 	
-	var current_total_days = (time['month'] * 30) + time['day']
-	
-	if player_data['day'] == 0 and player_data['month'] == 0:
-		player_data['day'] = current_total_days
-	else:
-		pass
-	
-	if player_data['day'] == player_data['day'] - 1:
+	if today == player_data['day'] + 1:
 		player_data['day_streak'] += 1
-		
-		if player_data['day_streak'] == 14:
-			ManagerPlayGames.unlock_achievement('CgkI5ILm9-4PEAIQBg')
-		if player_data['day_streak'] == 30:
-			ManagerPlayGames.unlock_achievement('CgkI5ILm9-4PEAIQBw')
-	else:
-		player_data['day_streak'] = 0
+	elif today != player_data['day']:
+		player_data['day_streak'] = 1
 	
-	player_data['day'] = current_total_days
+	player_data['day'] = today
+	
+	if player_data['day_streak'] >= 14:
+		ManagerPlayGames.unlock_achievement('CgkI5ILm9-4PEAIQBg')
+	if player_data['day_streak'] >= 30:
+		ManagerPlayGames.unlock_achievement('CgkI5ILm9-4PEAIQBw')

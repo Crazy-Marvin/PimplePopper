@@ -1,8 +1,6 @@
 extends Control
 
 
-onready var yodo1mas = $Yodo1Mas
-onready var debug_out = $CanvasLayer/Orange/DebugOut
 var orig_main_panel_pos
 var selection_panel_destination_pos
 
@@ -33,13 +31,14 @@ onready var lang_options = $SettingsPanel/VBoxContainer/LangOptions
 
 
 func _ready():
-	yodo1mas.init()
-	#yodo1mas.connect("banner_ad_loaded", self, 'on_banner_ad_loaded')
+	# The name is misleading: true means that the player paid to remove the ads.
+	if not Global.player_data['is_ad_active']:
+		Yodo.init()
+		Yodo.load_banner_ad("Banner","RIGHT","TOP")
+		Yodo.load_interstitial_ads()
 	
-	if Global.player_data['is_ad_active'] == false:
-		yodo1mas.load_banner_ad("Banner","RIGHT","TOP")
-		yodo1mas.load_interstitial_ads()
-		#yodo1mas.show_banner_ad()
+	ManagerPlayGames.connect('signed_in_changed', self, '_on_signed_in_changed')
+	_on_signed_in_changed(ManagerPlayGames.is_signed_in)
 	
 	orig_main_panel_pos = $Panel.rect_global_position
 	
@@ -50,13 +49,9 @@ func _ready():
 	load_languages()
 
 
-func _physics_process(delta):
-	if ManagerPlayGames.playgames:
-		$PlayGamesSignin.visible = !ManagerPlayGames.playgames.signInIsAuthenticated()
+func _on_signed_in_changed(is_signed_in: bool) -> void:
+	$PlayGamesSignin.visible = not is_signed_in
 
-
-func on_banner_ad_loaded():
-	yodo1mas.show_banner_ad()
 
 func _on_Play_pressed():
 #	get_tree().change_scene("res://game.tscn")
@@ -198,73 +193,13 @@ func _on_DisableAdsButton_pressed():
 
 
 func _on_DisableAdsPopup_confirmed():
+	if not ManagerBilling.payment:
+		return
+
 	var response: Dictionary = ManagerBilling.payment.purchase('remove_ads') # add this sku to your google play settings
 	
 	if response.status != OK:
 		print("Purchase error %s: %s" % [response.response_code, response.debug_message])
-	
-# callbacks	from signals
-
-func _on_Yodo1Mas_banner_ad_loaded():
-	debug_out.text = debug_out.text + "Banner loaded\n"
-	
-func _on_Yodo1Mas_banner_failed_ad_loaded():
-	debug_out.text = debug_out.text + "Banner not loaded\n"
-func _on_Yodo1Mas_banner_ad_opened():
-	#add_coins(5)
-	debug_out.text = debug_out.text + "Banner opened\n"
-
-func _on_Yodo1Mas_banner_ad_failed_opened():
-	#add_coins(5)
-	debug_out.text = debug_out.text + "Banner not opened\n"
-
-func _on_Yodo1Mas_banner_ad_closed():
-	debug_out.text = debug_out.text + "Banner closed\n"
-
-
-
-
-func _on_Yodo1Mas_interstitial_ad_loaded():
-	debug_out.text = debug_out.text + "Interstitial  loaded\n"
-	
-func _on_Yodo1Mas_interstitial_ad_not_loaded():
-	yodo1mas.load_interstitial_ads()
-	debug_out.text = debug_out.text + "Interstitial not loaded\n"
-
-func _on_Yodo1Mas_interstitial_ad_opened():
-	debug_out.text = debug_out.text + "Interstitial opened\n"
-	
-func _on_Yodo1Mas_interstitial_ad_failed_to_opened():
-	yodo1mas.load_interstitial_ads()
-	debug_out.text = debug_out.text + "Interstitial not opened\n"
-
-func _on_Yodo1Mas_interstitial_ad_closed():
-	yodo1mas.load_interstitial_ads()
-	#add_coins(10)
-	debug_out.text = debug_out.text + "Interstitial closed\n"
-
-
-
-func _on_Yodo1Mas_rewarded_ad_loaded():
-	debug_out.text = debug_out.text + "Rewarded video  loaded\n"
-	
-func _on_Yodo1Mas_rewarded_ad_not_loaded():
-	yodo1mas.load_rewarded_ad()
-	debug_out.text = debug_out.text + "Rewarded video not loaded\n"
-	
-func _on_Yodo1Mas_rewarded_ad_opened():
-	debug_out.text = debug_out.text + "Rewarded video opened\n"
-	
-func _on_Yodo1Mas_rewarded_ad_failed_opened():
-	yodo1mas.load_rewarded_ad()
-	debug_out.text = debug_out.text + "Rewarded video not opened\n"
-func _on_Yodo1Mas_rewarded_ad_closed():
-	yodo1mas.load_rewarded_ad()
-	debug_out.text = debug_out.text + "Rewarded video closed\n"
-
-func _on_Yodo1Mas_rewarded_ad_earned():
-	#add_coins(15)
-	debug_out.text = debug_out.text + "Rewarded video earned\n"
 
 
 func _on_About_pressed():

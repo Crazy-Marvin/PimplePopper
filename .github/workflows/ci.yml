@@ -1,35 +1,102 @@
-name: Build tester
+name: Android build
 
 on:
+  pull_request:
   push:
     branches:
     - master
     - development
     - trunk
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 3.6.3-stable
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
     - uses: actions/checkout@v7
-    - uses: croconut/godot-multi-builder@v1
       with:
-      #comma separated export presets
-        names: "Android"
-        # if path is in the top level of your directory, skip
-        # path-to-game: "tester"
-        # defaults to true, Android currently only exports to debug
-        debug-mode: "true"
-        # outputs to path-to-game/builds/builds.zip
-        # if run multiple times, you can use the step's output variable
-        # to retrieve the separate builds.zip files
-        # if any zip files are too big for your purposes, unzipping is
-        # likely your best bet
-    - run: |
-          unzip ./tester/builds/builds.zip
-          git config user.email github-actions@github.com
-          git config user.name github-actions
-          git add ./tester/builds/*
-          git reset -- ./tester/builds/builds.zip
-          git commit -m 'builds generated'
-          git push --force
+        persist-credentials: false
+
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: 17
+
+    - name: Cache Godot
+      id: godot
+      uses: actions/cache@v6
+      with:
+        path: ~/godot
+        key: godot-${{ env.GODOT_VERSION }}-android
+
+    - name: Download Godot
+      if: steps.godot.outputs.cache-hit != 'true'
+      run: |
+        mkdir -p ~/godot "$RUNNER_TEMP/godot"
+        cd "$RUNNER_TEMP/godot"
+        url="https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION"
+        editor="Godot_v${GODOT_VERSION}_linux_headless.64"
+        templates="Godot_v${GODOT_VERSION}_export_templates.tpz"
+        curl -fsSL --retry 3 --remote-name-all "$url/$editor.zip" "$url/$templates" "$url/SHA512-SUMS.txt"
+        sha512sum --check --strict --ignore-missing SHA512-SUMS.txt
+        unzip -q "$editor.zip"
+        unzip -qj "$templates" templates/android_source.zip
+        mv "$editor" ~/godot/godot
+        mv android_source.zip ~/godot/
+
+    - name: Install Android SDK packages
+      run: |
+        sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+        (yes || true) | "$sdkmanager" --licenses > /dev/null
+        "$sdkmanager" "platform-tools" "build-tools;36.1.0" "platforms;android-36" > /dev/null
+
+    - name: Build APK and AAB
+      run: |
+        export GODOT="$HOME/godot/godot" GODOT_ANDROID_SOURCE="$HOME/godot/android_source.zip"
+        .github/android/build.sh
+
+    - name: Check APK
+      run: |
+        tools="$ANDROID_HOME/build-tools/36.1.0"
+        "$tools/apksigner" verify build/PimplePopper-debug.apk
+        "$tools/aapt2" dump badging build/PimplePopper-debug.apk | grep -E "^(package|sdkVersion|targetSdkVersion|uses-permission|native-code)"
+        # Play Games crashes the app on start when its ID is missing.
+        "$tools/aapt2" dump xmltree --file AndroidManifest.xml build/PimplePopper-debug.apk > manifest.txt
+        for entry in \
+          com.google.android.gms.games.APP_ID \
+          com.google.android.gms.ads.APPLICATION_ID \
+          org.godotengine.plugin.v1.Godot.Yodo1Mas \
+          org.godotengine.plugin.v1.GodotGooglePlayBilling \
+          org.godotengine.plugin.v1.GodotGooglePlayGameServices
+        do
+          grep -qF "\"$entry\"" manifest.txt || { echo "::error::$entry is missing in the manifest"; exit 1; }
+        done
+
+    - name: Upload APK
+      uses: actions/upload-artifact@v7
+      with:
+        name: PimplePopper-debug-apk
+        path: build/PimplePopper-debug.apk
+        if-no-files-found: error
+        compression-level: 0
+        retention-days: 14
+
+    - name: Upload AAB
+      uses: actions/upload-artifact@v7
+      with:
+        name: PimplePopper-release-unsigned-aab
+        path: build/PimplePopper-release-unsigned.aab
+        if-no-files-found: error
+        compression-level: 0
+        retention-days: 14

@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=2]
+[gd_scene load_steps=23 format=2]
 
 [ext_resource path="res://assets/styles/back.png" type="Texture" id=1]
 [ext_resource path="res://assets/styles/panel_1.tres" type="StyleBox" id=2]
@@ -12,7 +12,6 @@
 [ext_resource path="res://assets/styles/Icon_Settings.png" type="Texture" id=11]
 [ext_resource path="res://menu/new_main_screen.gd" type="Script" id=12]
 [ext_resource path="res://assets/styles/Item2.png" type="Texture" id=13]
-[ext_resource path="res://tools/yodo1mas.gd" type="Script" id=15]
 [ext_resource path="res://assets/components/ui/DisableAdsPopup.tscn" type="PackedScene" id=16]
 [ext_resource path="res://icon.png" type="Texture" id=17]
 [ext_resource path="res://assets/styles/icons8-developer-64.png" type="Texture" id=18]
@@ -583,11 +582,6 @@ text = "K_BACK_BUTTON"
 unique_name_in_owner = true
 window_title = "K_CONFIRM_TITLE"
 
-[node name="Yodo1Mas" type="Node" parent="."]
-script = ExtResource( 15 )
-app_id_android = "Icsp8OCZ28"
-IsPrivacyEnabled = true
-
 [node name="PlayGamesSignin" type="Button" parent="."]
 margin_left = 42.0
 margin_top = 458.0
@@ -622,11 +616,4 @@ stretch_mode = 6
 [connection signal="pressed" from="SettingsPanel/VBoxContainer/DisableAdsButton" to="." method="_on_DisableAdsButton_pressed"]
 [connection signal="pressed" from="SettingsPanel/SettingsBack" to="." method="_on_SettingsBack_pressed"]
 [connection signal="confirmed" from="DisableAdsPopup" to="." method="_on_DisableAdsPopup_confirmed"]
-[connection signal="banner_ad_loaded" from="Yodo1Mas" to="." method="_on_Yodo1Mas_banner_ad_loaded"]
-[connection signal="banner_ad_opened" from="Yodo1Mas" to="." method="_on_Yodo1Mas_banner_ad_opened"]
-[connection signal="interstitial_ad_closed" from="Yodo1Mas" to="." method="_on_Yodo1Mas_interstitial_ad_closed"]
-[connection signal="interstitial_ad_loaded" from="Yodo1Mas" to="." method="_on_Yodo1Mas_interstitial_ad_loaded"]
-[connection signal="interstitial_ad_opened" from="Yodo1Mas" to="." method="_on_Yodo1Mas_interstitial_ad_opened"]
-[connection signal="rewarded_ad_earned" from="Yodo1Mas" to="." method="_on_Yodo1Mas_rewarded_ad_earned"]
-[connection signal="rewarded_ad_opened" from="Yodo1Mas" to="." method="_on_Yodo1Mas_rewarded_ad_opened"]
 [connection signal="pressed" from="PlayGamesSignin" to="." method="_on_PlayGamesSignin_pressed"]

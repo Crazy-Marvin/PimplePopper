@@ -1,7 +1,8 @@
 [config]
 name="GodotYodo1Mas"
 binary_type="local"
-binary="GodotYodo1Mas.2.0.0.aar"
+binary="GodotYodo1Mas.2.0.0-patched.aar"
 
 [dependencies]
-remote=["com.yodo1.mas:full:4.11.0"]
+remote=["com.yodo1.mas:full:4.18.2"]
+custom_maven_repos=["https://artifact.bytedance.com/repository/pangle", "https://android-sdk.is.com", "https://dl-maven-android.mintegral.com/repository/mbridge_android_sdk_oversea", "https://artifactory.bidmachine.io/bidmachine", "https://ysonetwork.s3.eu-west-3.amazonaws.com/sdk/android", "https://jitpack.io"]
